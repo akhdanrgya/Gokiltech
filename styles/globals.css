@@ -22,3 +22,22 @@
   outline: 2px solid #c4b5fd;
   outline-offset: 4px;
 }
+
+/* ---------------------------------------------------------------------------
+ * Parallax layers (driven by components/Parallax/ParallaxEngine.tsx).
+ * `translate` composes with any `transform` a layer already has, so rotated
+ * stickers and framer-motion entrances keep working underneath the parallax.
+ * ------------------------------------------------------------------------- */
+[data-parallax],
+[data-parallax-x],
+[data-depth] {
+  translate: calc(var(--px, 0px) + var(--mx, 0) * var(--depth, 0) * 1px)
+    calc(var(--py, 0px) + var(--my, 0) * var(--depth, 0) * 1px);
+  will-change: translate;
+}
+
+[data-site-motion="reduced"]
+  :is([data-parallax], [data-parallax-x], [data-depth]) {
+  translate: none;
+  will-change: auto;
+}

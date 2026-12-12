@@ -8,6 +8,8 @@ import { siteConfig } from "@/config/site";
 import { fontSans, fontMono } from "@/config/fonts";
 import { Navbar } from "@/components/navbar";
 import Footer from "@/components/Footer";
+import { Grain } from "@/components/Parallax/Grain";
+import { ParallaxEngine } from "@/components/Parallax/ParallaxEngine";
 
 export const metadata: Metadata = {
   title: {
@@ -50,6 +52,8 @@ export default function RootLayout({
               <Footer />
             </main>
           </div>
+          <ParallaxEngine />
+          <Grain />
         </Providers>
       </body>
     </html>

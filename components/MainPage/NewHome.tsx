@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { useSiteReducedMotion } from "@/components/MotionPreferences";
 
@@ -58,82 +57,69 @@ const revealPreset = {
   transition: { duration: 0.75, ease: [0.22, 1, 0.36, 1] as const },
 };
 
+const heroChips = [
+  { label: "Next.js", className: "chipA", speed: "-0.42", depth: "38" },
+  { label: "Go / Fiber", className: "chipB", speed: "-0.28", depth: "-30" },
+  { label: "AI tools", className: "chipC", speed: "-0.55", depth: "52" },
+  { label: "UI / UX", className: "chipD", speed: "-0.2", depth: "-22" },
+] as const;
+
+const marquee = ["Wild ideas", "Serious products", "Built in Jakarta"];
+
+function MarqueeRow({ speed, outline }: { speed: string; outline?: boolean }) {
+  return (
+    <div
+      className={`${styles.marqueeRow} ${outline ? styles.marqueeOutline : ""}`}
+      data-parallax-x={speed}
+    >
+      {Array.from({ length: 4 }).flatMap((_, round) =>
+        marquee.map((word) => (
+          <span key={`${round}-${word}`}>
+            {word}
+            <i>✺</i>
+          </span>
+        )),
+      )}
+    </div>
+  );
+}
+
 export default function NewHome() {
   const reduceMotion = useSiteReducedMotion();
   const reveal = {
     ...revealPreset,
     initial: reduceMotion ? (false as const) : revealPreset.initial,
   };
-  const pageRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const page = pageRef.current;
-    if (!page) return;
-
-    const groups = Array.from(
-      page.querySelectorAll<HTMLElement>("[data-parallax-group]"),
-    ).map((element) => ({
-      element,
-      layers: Array.from(
-        element.querySelectorAll<HTMLElement>("[data-parallax]"),
-      ),
-    }));
-    let frame = 0;
-
-    const update = () => {
-      frame = 0;
-      const mobile = window.innerWidth <= 800;
-      groups.forEach(({ element, layers }) => {
-        const rect = element.getBoundingClientRect();
-        const distance =
-          element.id === "home"
-            ? -rect.top
-            : window.innerHeight / 2 - (rect.top + rect.height / 2);
-        // Clamp offscreen travel so fast scrolling and anchor jumps stay stable.
-        const travel = Math.max(
-          -window.innerHeight,
-          Math.min(window.innerHeight, distance),
-        );
-        layers.forEach((layer) => {
-          const offset = reduceMotion
-            ? 0
-            : travel * Number(layer.dataset.parallax) * (mobile ? 0.35 : 1);
-          layer.style.setProperty(
-            "--parallax-offset",
-            `${offset.toFixed(2)}px`,
-          );
-        });
-      });
-    };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    // Capture also receives scroll events from nested layout containers.
-    window.addEventListener("scroll", schedule, {
-      passive: true,
-      capture: true,
-    });
-    window.addEventListener("resize", schedule);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule, true);
-      window.removeEventListener("resize", schedule);
-      groups.forEach(({ layers }) =>
-        layers.forEach((layer) =>
-          layer.style.removeProperty("--parallax-offset"),
-        ),
-      );
-    };
-  }, [reduceMotion]);
 
   return (
-    <div ref={pageRef} className={styles.page}>
-      <div className={styles.grain} aria-hidden="true" />
-
-      <section className={styles.hero} id="home" data-parallax-group>
+    <div className={styles.page}>
+      <section
+        className={styles.hero}
+        id="home"
+        data-parallax-group="top"
+        data-parallax-pointer
+      >
+        <div
+          aria-hidden="true"
+          className={styles.heroGrid}
+          data-parallax="0.6"
+          data-depth="-8"
+        />
+        <div
+          aria-hidden="true"
+          className={`${styles.orb} ${styles.orbViolet}`}
+          data-parallax="0.45"
+          data-depth="34"
+        />
+        <div
+          aria-hidden="true"
+          className={`${styles.orb} ${styles.orbAcid}`}
+          data-parallax="0.22"
+          data-depth="-26"
+        />
         <motion.div
           data-parallax="0.32"
+          data-depth="14"
           className={styles.wordmark}
           initial={
             reduceMotion ? false : { x: "-50%", opacity: 0, scale: 0.92 }
@@ -143,7 +129,7 @@ export default function NewHome() {
         >
           Gokiltech!
         </motion.div>
-        <div className={styles.heroCopy} data-parallax="0.13">
+        <div className={styles.heroCopy} data-parallax="0.13" data-depth="6">
           <span className={styles.status}>
             <i /> Available for selected projects
           </span>
@@ -153,6 +139,17 @@ export default function NewHome() {
             <em>serious products.</em>
           </h1>
         </div>
+        {heroChips.map((chip) => (
+          <span
+            aria-hidden="true"
+            className={`${styles.chip} ${styles[chip.className]}`}
+            data-depth={chip.depth}
+            data-parallax={chip.speed}
+            key={chip.label}
+          >
+            {chip.label}
+          </span>
+        ))}
         <div className={styles.scrollCue}>
           <i /> Scroll to explore
         </div>
@@ -165,6 +162,15 @@ export default function NewHome() {
         <a href="#about">FIG. 04 — ABOUT</a>
       </div>
 
+      <section
+        aria-hidden="true"
+        className={styles.marquee}
+        data-parallax-group
+      >
+        <MarqueeRow speed="-0.7" />
+        <MarqueeRow outline speed="0.7" />
+      </section>
+
       <section className={styles.work} id="work">
         {projects.map((project, index) => (
           <article
@@ -173,7 +179,18 @@ export default function NewHome() {
             id={project.id}
             key={project.id}
           >
-            <motion.div className={styles.projectCopy} {...reveal}>
+            <span
+              aria-hidden="true"
+              className={styles.figureBg}
+              data-parallax="0.38"
+            >
+              {project.figure}
+            </span>
+            <motion.div
+              className={styles.projectCopy}
+              data-parallax="-0.06"
+              {...reveal}
+            >
               <div className={styles.eyebrow}>
                 FIG. {project.figure} / WEB DEVELOPMENT / {project.year}
               </div>
@@ -223,7 +240,14 @@ export default function NewHome() {
         ))}
       </section>
 
-      <section className={styles.services} id="services">
+      <section className={styles.services} id="services" data-parallax-group>
+        <span
+          aria-hidden="true"
+          className={styles.ghostWord}
+          data-parallax-x="-0.45"
+        >
+          Services Services
+        </span>
         <motion.div className={styles.servicesIntro} {...reveal}>
           <h2>
             WE MAKE
@@ -232,7 +256,7 @@ export default function NewHome() {
             <br />
             WORK.
           </h2>
-          <p>
+          <p data-parallax="-0.1">
             From the first sketch to launch day, we shape useful technology
             around the way your business actually works.
           </p>
@@ -249,20 +273,38 @@ export default function NewHome() {
         </div>
       </section>
 
-      <section className={styles.about} id="about">
-        <div>FIG. 04 / ABOUT GOKILTECH</div>
-        <motion.p {...reveal}>
+      <section className={styles.about} id="about" data-parallax-group>
+        <span
+          aria-hidden="true"
+          className={styles.aboutGhost}
+          data-parallax="0.32"
+        >
+          what if?
+        </span>
+        <div data-parallax="0.18">FIG. 04 / ABOUT GOKILTECH</div>
+        <motion.p data-parallax="-0.08" {...reveal}>
           A Jakarta-based community of developers and tech enthusiasts. We
           explore, experiment, and turn <em>“what if?”</em> into software people
           can actually use.
         </motion.p>
       </section>
 
-      <footer className={styles.contact} id="contact">
+      <footer className={styles.contact} id="contact" data-parallax-group>
+        <div
+          aria-hidden="true"
+          className={`${styles.orb} ${styles.orbContact}`}
+          data-parallax="0.4"
+        />
         <motion.h2 {...reveal}>
-          LET&apos;S BUILD
-          <br />
-          <span>SOMETHING GOKIL.</span>
+          <span className={styles.contactLine} data-parallax-x="0.22">
+            LET&apos;S BUILD
+          </span>
+          <span
+            className={`${styles.contactLine} ${styles.contactAccent}`}
+            data-parallax-x="-0.22"
+          >
+            SOMETHING GOKIL.
+          </span>
         </motion.h2>
         <div className={styles.contactRow}>
           <a href="mailto:info@gokiltech.com">INFO@GOKILTECH.COM ↗</a>
