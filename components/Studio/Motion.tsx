@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { type ReactNode } from "react";
+import { motion } from "framer-motion";
 import s from "./Studio.module.css";
 import { useSiteReducedMotion } from "@/components/MotionPreferences";
 
@@ -26,36 +26,42 @@ export function Reveal({
   );
 }
 
+/**
+ * Scroll-linked layer. `speed` is a fraction of the viewport travel:
+ * positive drifts slower than the page (feels far), negative rushes past
+ * (feels close). Driven by the global ParallaxEngine, no per-instance listener.
+ */
 export function Parallax({
   children,
   className = "",
-  distance = 65,
-  blur = false,
+  speed = 0.12,
+  depth,
 }: {
   children: ReactNode;
   className?: string;
-  distance?: number;
-  blur?: boolean;
+  speed?: number;
+  depth?: number;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const reduced = useSiteReducedMotion();
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"],
-  });
-  const y = useTransform(scrollYProgress, [0, 1], [distance, -distance]);
-  const filter = useTransform(
-    scrollYProgress,
-    [0, 0.25, 0.75, 1],
-    ["blur(4px)", "blur(0px)", "blur(0px)", "blur(4px)"],
-  );
   return (
-    <div ref={ref} className={`${s.parallax} ${className}`}>
-      <motion.div
-        style={reduced ? undefined : { y, filter: blur ? filter : undefined }}
-      >
+    <div className={`${s.parallax} ${className}`} data-parallax-group>
+      <div data-parallax={speed} data-depth={depth}>
         {children}
-      </motion.div>
+      </div>
     </div>
+  );
+}
+
+/** Image-in-frame parallax: the frame scrolls normally, the media inside drifts. */
+export function ParallaxMedia({
+  children,
+  speed = -0.1,
+}: {
+  children: ReactNode;
+  speed?: number;
+}) {
+  return (
+    <span className={s.media} data-parallax={speed}>
+      {children}
+    </span>
   );
 }

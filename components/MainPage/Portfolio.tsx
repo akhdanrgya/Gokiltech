@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
+import { motion, type MotionStyle } from "framer-motion";
 
 import { portfolioData } from "@/data/portfolios";
 
@@ -63,7 +63,7 @@ const Portfolio: React.FC = () => {
                   "--card-border": c.borderColor || "transparent",
                   background: c.gradient,
                   "--spotlight-color": "rgba(255,255,255,0.2)",
-                } as React.CSSProperties
+                } as MotionStyle
               }
               variants={{
                 hidden: { opacity: 0, y: 40 },
