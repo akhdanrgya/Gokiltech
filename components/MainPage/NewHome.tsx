@@ -66,20 +66,35 @@ const heroChips = [
 
 const marquee = ["Wild ideas", "Serious products", "Built in Jakarta"];
 
-function MarqueeRow({ speed, outline }: { speed: string; outline?: boolean }) {
+function MarqueeRow({
+  speed,
+  outline,
+  reverse,
+}: {
+  speed: string;
+  outline?: boolean;
+  reverse?: boolean;
+}) {
+  // Two identical halves so the CSS loop (0 -> -50%) is seamless.
+  const half = [...marquee, ...marquee];
+
   return (
     <div
       className={`${styles.marqueeRow} ${outline ? styles.marqueeOutline : ""}`}
       data-parallax-x={speed}
     >
-      {Array.from({ length: 4 }).flatMap((_, round) =>
-        marquee.map((word) => (
-          <span key={`${round}-${word}`}>
-            {word}
-            <i>✺</i>
-          </span>
-        )),
-      )}
+      <div
+        className={`${styles.marqueeTrack} ${reverse ? styles.marqueeReverse : ""}`}
+      >
+        {[0, 1].flatMap((copy) =>
+          half.map((word, index) => (
+            <span aria-hidden={copy === 1} key={`${copy}-${index}`}>
+              {word}
+              <i>✺</i>
+            </span>
+          )),
+        )}
+      </div>
     </div>
   );
 }
@@ -167,8 +182,8 @@ export default function NewHome() {
         className={styles.marquee}
         data-parallax-group
       >
-        <MarqueeRow speed="-0.7" />
-        <MarqueeRow outline speed="0.7" />
+        <MarqueeRow speed="-0.25" />
+        <MarqueeRow outline reverse speed="0.25" />
       </section>
 
       <section className={styles.work} id="work">
